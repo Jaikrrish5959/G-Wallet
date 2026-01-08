@@ -67,12 +67,16 @@ def create_batch_row(db: Session, batch_id: int, index: int, recipient_id: int, 
     db.refresh(db_row)
     return db_row
 
-def update_batch_row(db: Session, row_id: int, status: BatchRowStatus, transaction_id: Optional[int] = None, error_message: Optional[str] = None):
+def update_batch_row(db: Session, row_id: int, status: BatchRowStatus, transaction_id: Optional[int] = None, error_message: Optional[str] = None, recipient_id: int = None, amount: float = None):
     db_row = db.query(BatchRow).filter(BatchRow.id == row_id).first()
     if db_row:
         db_row.status = status
         db_row.transaction_id = transaction_id
         db_row.error_message = error_message
+        if recipient_id is not None:
+            db_row.recipient_id = recipient_id
+        if amount is not None:
+            db_row.amount = amount
         db.commit()
         db.refresh(db_row)
     return db_row

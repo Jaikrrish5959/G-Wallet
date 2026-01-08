@@ -11,21 +11,71 @@
         href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
         rel="stylesheet">
     <style>
+        /* Theme Variables */
         :root {
-            --bg-color: #05070a;
-            --glass-bg: rgba(255, 255, 255, 0.03);
-            --glass-border: rgba(255, 255, 255, 0.08);
-            --primary: #5c7cff;
-            --primary-hover: #4a63cc;
-            --success: #00ff88;
-            --error: #ff4d4d;
-            --text-main: #e0e6ed;
-            --text-dim: #94a3b8;
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-tertiary: #334155;
+            --surface: #1e293b;
+            --surface-elevated: #334155;
+
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --primary-light: #60a5fa;
+
+            --success: #10b981;
+            --success-light: #34d399;
+            --warning: #f59e0b;
+            --error: #ef4444;
+
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --text-tertiary: #94a3b8;
+
+            --border-primary: rgba(148, 163, 184, 0.1);
+            --border-secondary: rgba(148, 163, 184, 0.05);
+
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Light Theme */
+        [data-theme="light"] {
+            --bg-primary: #f8fafc;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #e2e8f0;
+            --surface: #ffffff;
+            --surface-elevated: #f8fafc;
+
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --primary-light: #3b82f6;
+
+            --success: #059669;
+            --success-light: #10b981;
+            --warning: #d97706;
+            --error: #dc2626;
+
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-tertiary: #64748b;
+
+            --border-primary: rgba(15, 23, 42, 0.1);
+            --border-secondary: rgba(15, 23, 42, 0.05);
+
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.15);
+        }
+
+        * {
+            transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
         }
 
         body {
-            background-color: var(--bg-color);
-            color: var(--text-main);
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
             font-family: 'Outfit', sans-serif;
             margin: 0;
             padding: 0;
@@ -36,9 +86,9 @@
 
         /* --- Navigation Bar --- */
         nav {
-            background: rgba(5, 7, 10, 0.8);
+            background: var(--surface);
             backdrop-filter: blur(10px);
-            border-bottom: 1px solid var(--glass-border);
+            border-bottom: 1px solid var(--border-primary);
             padding: 15px 40px;
             display: flex;
             justify-content: space-between;
@@ -46,12 +96,13 @@
             position: sticky;
             top: 0;
             z-index: 100;
+            box-shadow: var(--shadow-sm);
         }
 
         .nav-logo {
             font-size: 1.5rem;
             font-weight: 700;
-            background: linear-gradient(135deg, #fff 0%, var(--primary) 100%);
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             cursor: pointer;
@@ -60,10 +111,11 @@
         .nav-links {
             display: flex;
             gap: 20px;
+            align-items: center;
         }
 
         .nav-links a {
-            color: var(--text-dim);
+            color: var(--text-tertiary);
             text-decoration: none;
             font-size: 0.9rem;
             font-weight: 600;
@@ -73,18 +125,38 @@
 
         .nav-links a:hover,
         .nav-links a.active {
-            color: var(--text-main);
+            color: var(--text-primary);
         }
 
         .user-chip {
             display: flex;
             align-items: center;
             gap: 10px;
-            background: var(--glass-bg);
-            padding: 5px 15px;
+            background: var(--bg-tertiary);
+            padding: 8px 16px;
             border-radius: 50px;
-            border: 1px solid var(--glass-border);
+            border: 1px solid var(--border-primary);
             font-size: 0.85rem;
+        }
+
+        /* Theme Toggle Button */
+        .theme-toggle {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-primary);
+            border-radius: 50px;
+            padding: 8px 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            transition: all 0.2s;
+        }
+
+        .theme-toggle:hover {
+            background: var(--surface-elevated);
+            color: var(--text-primary);
         }
 
         /* --- Layout --- */
@@ -118,23 +190,25 @@
 
         /* --- Cards & Forms --- */
         .card {
-            background: var(--glass-bg);
-            border: 1px solid var(--glass-border);
-            border-radius: 20px;
+            background: var(--surface);
+            border: 1px solid var(--border-primary);
+            border-radius: 16px;
             padding: 40px;
             margin-bottom: 30px;
+            box-shadow: var(--shadow-md);
         }
 
         h1 {
             font-size: 2.5rem;
             margin-top: 0;
             letter-spacing: -1px;
+            color: var(--text-primary);
         }
 
         h2 {
             font-size: 1.5rem;
             margin-top: 0;
-            color: #fff;
+            color: var(--text-primary);
         }
 
         .form-group {
@@ -145,47 +219,67 @@
             display: block;
             font-size: 0.8rem;
             font-weight: 600;
-            color: var(--text-dim);
+            color: var(--text-tertiary);
             margin-bottom: 8px;
             text-transform: uppercase;
+            letter-spacing: 0.5px;
         }
 
         input,
         select {
             width: 100%;
-            background: rgba(0, 0, 0, 0.3);
-            border: 1px solid var(--glass-border);
-            border-radius: 12px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-primary);
+            border-radius: 10px;
             padding: 14px 18px;
-            color: #fff;
+            color: var(--text-primary);
             font-size: 1rem;
+            font-family: 'Outfit', sans-serif;
         }
 
-        input:focus {
+        input:focus,
+        select:focus {
             outline: none;
             border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        input::placeholder {
+            color: var(--text-tertiary);
         }
 
         button {
             background: var(--primary);
-            color: #fff;
+            color: white;
             border: none;
-            border-radius: 12px;
-            padding: 16px 24px;
-            font-weight: 700;
+            border-radius: 10px;
+            padding: 14px 24px;
+            font-weight: 600;
             cursor: pointer;
-            transition: 0.2s;
+            transition: all 0.2s;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.95rem;
         }
 
         button:hover {
-            transform: scale(1.02);
             background: var(--primary-hover);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        button:active {
+            transform: translateY(0);
         }
 
         button.secondary {
             background: transparent;
-            border: 1px solid var(--glass-border);
-            color: var(--text-dim);
+            border: 1px solid var(--border-primary);
+            color: var(--text-secondary);
+        }
+
+        button.secondary:hover {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
         }
 
         /* --- Components --- */
@@ -196,21 +290,31 @@
         }
 
         .wallet-card {
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0) 100%);
-            border: 1px solid var(--glass-border);
-            border-radius: 16px;
+            background: var(--surface-elevated);
+            border: 1px solid var(--border-primary);
+            border-radius: 14px;
             padding: 25px;
+            transition: all 0.3s;
+        }
+
+        .wallet-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--primary);
         }
 
         .wallet-id {
-            color: var(--text-dim);
+            color: var(--text-tertiary);
             font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
         }
 
         .wallet-balance {
             font-size: 1.8rem;
             font-weight: 700;
             margin: 10px 0;
+            color: var(--text-primary);
         }
 
         table {
@@ -221,44 +325,65 @@
 
         th {
             text-align: left;
-            color: var(--text-dim);
+            color: var(--text-tertiary);
             font-size: 0.8rem;
             text-transform: uppercase;
             padding: 15px;
-            border-bottom: 1px solid var(--glass-border);
+            border-bottom: 1px solid var(--border-primary);
+            letter-spacing: 0.5px;
         }
 
         td {
             padding: 15px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.02);
+            border-bottom: 1px solid var(--border-secondary);
             font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        tr:hover td {
+            background: var(--bg-tertiary);
         }
 
         .status-pill {
-            padding: 4px 10px;
-            border-radius: 6px;
+            padding: 5px 12px;
+            border-radius: 20px;
             font-size: 0.75rem;
             font-weight: 600;
+            display: inline-block;
         }
 
         .status-success {
-            background: rgba(0, 255, 136, 0.1);
-            color: var(--success);
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--success-light);
         }
 
         .empty-state {
             text-align: center;
             padding: 60px;
-            color: var(--text-dim);
+            color: var(--text-tertiary);
         }
 
         .error-msg {
             color: var(--error);
-            background: rgba(255, 77, 77, 0.1);
+            background: rgba(239, 68, 68, 0.1);
             padding: 15px;
             border-radius: 10px;
             margin-bottom: 20px;
             display: none;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        /* Subtle animations */
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.8;
+            }
         }
     </style>
 </head>
@@ -274,6 +399,10 @@
             <a onclick="navigateTo('batch-payout')" id="link-batch-payout">Batches</a>
             <a onclick="navigateTo('history')" id="link-history">History</a>
             <a onclick="navigateTo('profile')" id="link-profile">Profile</a>
+            <button class="theme-toggle" onclick="toggleTheme()" id="themeToggle">
+                <span id="themeIcon">🌙</span>
+                <span id="themeText">Dark</span>
+            </button>
         </div>
         <div class="user-chip">
             <span id="nav-username">User</span>
@@ -293,6 +422,11 @@
                     <div class="form-group">
                         <label>Username</label>
                         <input type="text" id="login-username" required placeholder="Enter handle">
+                    </div>
+                    <div class="form-group">
+                        <label>PIN</label>
+                        <input type="number" id="login-pin" required placeholder="Enter your PIN" min="0" minlength="4"
+                            pattern="\d{4,}">
                     </div>
                     <button type="submit" style="width:100%">Enter Dashboard</button>
                     <p style="text-align:center; font-size:0.8rem; margin-top:20px; color:var(--text-dim)">
@@ -320,6 +454,24 @@
                     <div class="form-group">
                         <label>Email Address</label>
                         <input type="email" id="register-email" required placeholder="user@finance.io">
+                    </div>
+                    <div class="form-group">
+                        <label>PIN (Minimum 4 digits)</label>
+                        <input type="number" id="register-pin" required placeholder="Create a numeric PIN" min="0"
+                            minlength="4" pattern="\d{4,}" oninput="validatePINStrength()">
+                        <div id="pin-strength" style="margin-top:8px; font-size:0.8rem; display:none"></div>
+                        <div style="margin-top:8px; font-size:0.75rem; color:var(--text-tertiary)">
+                            <ul style="margin:5px 0; padding-left:20px">
+                                <li>Minimum 4 digits</li>
+                                <li>Must contain only numbers (0-9)</li>
+                                <li>Must be non-negative</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Confirm PIN</label>
+                        <input type="number" id="register-pin-confirm" required placeholder="Re-enter your PIN" min="0"
+                            minlength="4" pattern="\d{4,}">
                     </div>
                     <button type="submit" style="width:100%">Create Identity</button>
                     <p style="text-align:center; font-size:0.8rem; margin-top:20px; color:var(--text-dim)">
@@ -418,6 +570,11 @@
                         <label>Idempotency Key (Safety Guard)</label>
                         <input type="text" id="transfer-key" readonly style="color:var(--text-dim); font-size:0.8rem">
                     </div>
+                    <div class="form-group">
+                        <label>Authorize with PIN</label>
+                        <input type="text" id="transfer-pin" required placeholder="Enter PIN" minlength="4"
+                            pattern="[0-9]{4,}" inputmode="numeric">
+                    </div>
                     <div style="display:flex; gap:10px">
                         <button type="submit" style="background:var(--success); color:#000">Execute Transaction</button>
                         <button type="button" onclick="navigateTo('dashboard')" class="secondary">Back to Home</button>
@@ -460,11 +617,20 @@
             </div>
             <div class="card">
                 <h2>Initiate New Payout</h2>
-                <p style="color:var(--text-dim); margin-bottom:30px">Upload a CSV to coordinate multiple transfers.</p>
-                <form id="batchInitForm">
+
+                <div
+                    style="display:flex; gap:10px; margin-bottom:20px; border-bottom:1px solid var(--glass-border); padding-bottom:10px">
+                    <button type="button" onclick="switchBatchMode('csv')" id="btn-mode-csv" style="flex:1">CSV
+                        Upload</button>
+                    <button type="button" onclick="switchBatchMode('manual')" id="btn-mode-manual" class="secondary"
+                        style="flex:1">Manual Entry</button>
+                </div>
+
+                <!-- CSV FORM -->
+                <form id="batchInitFormCSV">
                     <div class="form-group">
                         <label>Source Wallet</label>
-                        <select id="batch-source-select" required></select>
+                        <select id="batch-source-select-csv" required></select>
                     </div>
                     <div class="form-group">
                         <label>Recipient Data (CSV)</label>
@@ -472,8 +638,39 @@
                         <p style="font-size:0.75rem; color:var(--text-dim); margin-top:5px">Format: recipient_id, amount
                             (header required)</p>
                     </div>
+                    <div class="form-group">
+                        <label>Authorize with PIN</label>
+                        <input type="text" id="batch-pin-csv" required placeholder="Enter PIN" minlength="4"
+                            pattern="[0-9]{4,}" inputmode="numeric">
+                    </div>
                     <div style="display:flex; gap:10px">
-                        <button type="submit">Start Batch Processing</button>
+                        <button type="submit">Process CSV Batch</button>
+                        <button type="button" onclick="navigateTo('dashboard')" class="secondary">Cancel</button>
+                    </div>
+                </form>
+
+                <!-- MANUAL FORM -->
+                <form id="batchInitFormManual" style="display:none">
+                    <div class="form-group">
+                        <label>Source Wallet</label>
+                        <select id="batch-source-select-manual" required></select>
+                    </div>
+
+                    <label>Recipients</label>
+                    <div id="manual-rows-container"
+                        style="display:flex; flex-direction:column; gap:10px; margin-bottom:15px">
+                        <!-- Dynamic Rows -->
+                    </div>
+                    <button type="button" onclick="addBatchRow()" class="secondary"
+                        style="width:100%; margin-bottom:20px; border-style:dashed">+ Add Recipient</button>
+
+                    <div class="form-group">
+                        <label>Authorize with PIN</label>
+                        <input type="text" id="batch-pin-manual" required placeholder="Enter PIN" minlength="4"
+                            pattern="[0-9]{4,}" inputmode="numeric">
+                    </div>
+                    <div style="display:flex; gap:10px">
+                        <button type="submit">Process Manual Batch</button>
                         <button type="button" onclick="navigateTo('dashboard')" class="secondary">Cancel</button>
                     </div>
                 </form>
@@ -697,10 +894,12 @@
 
         const prepareBatchPayout = async () => {
             if (state.wallets.length === 0) state.wallets = await api('/wallets/');
-            const select = document.getElementById('batch-source-select');
-            select.innerHTML = state.wallets.map(w => `
+            const options = state.wallets.map(w => `
                 <option value="${w.id}">Wallet #${w.id} ($${w.balance.toFixed(2)})</option>
             `).join('');
+
+            document.getElementById('batch-source-select-csv').innerHTML = options;
+            document.getElementById('batch-source-select-manual').innerHTML = options;
         };
 
         const loadBatchList = async () => {
@@ -747,9 +946,10 @@
         document.getElementById('loginForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             const username = document.getElementById('login-username').value;
+            const pin = document.getElementById('login-pin').value;
             const errDiv = document.getElementById('login-error');
             try {
-                const res = await api('/users/token', 'POST', { username, password: 'any' }, true);
+                const res = await api('/users/token', 'POST', { username, password: pin }, true);
                 state.token = res.access_token;
                 localStorage.setItem('token', state.token);
 
@@ -771,14 +971,23 @@
             e.preventDefault();
             const username = document.getElementById('register-username').value;
             const email = document.getElementById('register-email').value;
+            const pin = document.getElementById('register-pin').value;
+            const pinConfirm = document.getElementById('register-pin-confirm').value;
             const errDiv = document.getElementById('register-error');
             const successDiv = document.getElementById('register-success');
 
             errDiv.style.display = 'none';
             successDiv.style.display = 'none';
 
+            // Validate PIN match
+            if (pin !== pinConfirm) {
+                errDiv.innerText = "PINs do not match";
+                errDiv.style.display = 'block';
+                return;
+            }
+
             try {
-                await api('/users/', 'POST', { username, email });
+                await api('/users/', 'POST', { username, email, pin });
                 successDiv.innerText = "Identity Created! You can now login.";
                 successDiv.style.display = 'block';
                 setTimeout(() => navigateTo('login'), 2000);
@@ -808,7 +1017,8 @@
                 from_wallet_id: parseInt(document.getElementById('transfer-from-select').value),
                 to_wallet_id: parseInt(document.getElementById('transfer-to-id').value),
                 amount: parseFloat(document.getElementById('transfer-amount').value),
-                idempotency_key: document.getElementById('transfer-key').value
+                idempotency_key: document.getElementById('transfer-key').value,
+                pin: document.getElementById('transfer-pin').value
             };
             try {
                 await api('/transfer/', 'POST', payload);
@@ -818,37 +1028,206 @@
             }
         });
 
-        document.getElementById('batchInitForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const source_wallet_id = parseInt(document.getElementById('batch-source-select').value);
-            const fileInput = document.getElementById('batch-file');
+        // --- BATCH LOGIC ---
 
-            try {
-                // 1. Create Batch
-                const batch = await api('/batches/', 'POST', { source_wallet_id });
+        window.switchBatchMode = (mode) => {
+            // document.getElementById('batch-mode-csv').style.display = mode === 'csv' ? 'block' : 'none';
+            document.getElementById('batchInitFormCSV').style.display = mode === 'csv' ? 'block' : 'none';
+            document.getElementById('batchInitFormManual').style.display = mode === 'manual' ? 'block' : 'none';
 
-                // 2. Execute Batch (Upload File)
-                // We don't use the api helper here because it's a multipart request
-                const formData = new FormData();
-                formData.append('file', fileInput.files[0]);
+            document.getElementById('btn-mode-csv').className = mode === 'csv' ? '' : 'secondary';
+            document.getElementById('btn-mode-manual').className = mode === 'manual' ? '' : 'secondary';
+        };
 
-                const response = await fetch(`/batches/${batch.id}/execute`, {
-                    method: 'POST',
-                    headers: { 'Authorization': `Bearer ${state.token}` },
-                    body: formData
-                });
+        window.addBatchRow = () => {
+            const container = document.getElementById('manual-rows-container');
+            const row = document.createElement('div');
+            row.className = 'manual-row';
+            row.style.cssText = "display:flex; gap:10px; align-items:center; background:rgba(255,255,255,0.05); padding:10px; border-radius:8px";
+            row.innerHTML = `
+                <div style="flex:1; display:flex; flex-direction:column; gap:5px">
+                    <input type="number" class="rec-id" placeholder="Wallet ID" required 
+                           onchange="lookupWalletOwner(this)" style="width:100%">
+                    <input type="text" class="rec-name" placeholder="Recipient Name" readonly 
+                           style="width:100%; font-size:0.8rem; background:transparent; border:none; color:var(--text-dim)">
+                </div>
+                <input type="number" class="rec-amt" placeholder="Amount" step="0.01" required style="flex:0.8">
+                <button type="button" onclick="this.parentElement.remove()" style="background:var(--error); padding:5px 10px">×</button>
+            `;
+            container.appendChild(row);
+        };
 
-                if (!response.ok) throw await response.json();
-
-                alert("Batch processing initiated!");
-                navigateTo('batch-list');
-
-            } catch (err) {
-                alert(err.detail || "Batch Execution Failed");
+        window.lookupWalletOwner = async (input) => {
+            const walletId = input.value;
+            const nameField = input.parentElement.querySelector('.rec-name');
+            if (!walletId) {
+                nameField.value = "";
+                return;
             }
-        });
+            try {
+                // Assuming authenticated, but this is a public check endpoint
+                const res = await api(`/wallets/${walletId}/owner`, 'GET');
+                nameField.value = `Owner: ${res.owner_username}`;
+                nameField.style.color = "var(--success)";
+            } catch (err) {
+                nameField.value = "❌ Wallet Not Found";
+                nameField.style.color = "var(--error)";
+            }
+        };
+        // Init first row
+        // Safe check for element existence in case called on other pages
+        if (document.getElementById('manual-rows-container')) addBatchRow();
+
+        // CSV Handler
+        const formCSV = document.getElementById('batchInitFormCSV');
+        if (formCSV) {
+            formCSV.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const source_wallet_id = parseInt(document.getElementById('batch-source-select-csv').value);
+                const fileInput = document.getElementById('batch-file');
+                const pin = document.getElementById('batch-pin-csv').value;
+
+                try {
+                    // 1. Create Batch
+                    const batch = await api('/batches/', 'POST', { source_wallet_id });
+
+                    // 2. Execute Batch (Upload File + PIN)
+                    const formData = new FormData();
+                    formData.append('file', fileInput.files[0]);
+                    formData.append('pin', pin);
+
+                    const response = await fetch(`/batches/${batch.id}/execute`, {
+                        method: 'POST',
+                        headers: { 'Authorization': `Bearer ${state.token}` },
+                        body: formData
+                    });
+
+                    if (!response.ok) throw await response.json();
+
+                    alert("Batch processing initiated!");
+                    navigateTo('batch-list');
+                } catch (err) {
+                    alert(err.detail || "Batch Initiation Failed");
+                }
+            });
+        }
+
+        // Manual Handler
+        const formManual = document.getElementById('batchInitFormManual');
+        if (formManual) {
+            formManual.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const source_wallet_id = parseInt(document.getElementById('batch-source-select-manual').value);
+                const pin = document.getElementById('batch-pin-manual').value;
+
+                // Gather items
+                const rows = document.querySelectorAll('.manual-row');
+                if (rows.length === 0) {
+                    alert("Please add at least one recipient");
+                    return;
+                }
+
+                const items = Array.from(rows).map(row => ({
+                    recipient_id: parseInt(row.querySelector('.rec-id').value),
+                    amount: parseFloat(row.querySelector('.rec-amt').value)
+                }));
+
+                try {
+                    // 1. Create Batch
+                    const batch = await api('/batches/', 'POST', { source_wallet_id });
+
+                    // 2. Execute Dynamic
+                    await api(`/batches/${batch.id}/execute-dynamic`, 'POST', {
+                        pin: pin,
+                        items: items
+                    });
+
+                    alert("Batch processing initiated!");
+                    navigateTo('batch-list');
+                } catch (err) {
+                    alert(err.detail || "Batch Initiation Failed");
+                }
+            });
+        }
+
+        // --- PIN Strength Validation ---
+        const validatePINStrength = () => {
+            const pin = document.getElementById('register-pin').value;
+            const strengthDiv = document.getElementById('pin-strength');
+
+            if (pin.length === 0) {
+                strengthDiv.style.display = 'none';
+                return;
+            }
+
+            strengthDiv.style.display = 'block';
+
+            // Check length
+            if (pin.length < 4) {
+                strengthDiv.innerText = '❌ Too short (minimum 4 digits)';
+                strengthDiv.style.color = 'var(--error)';
+                return;
+            }
+
+            // Check if PIN contains only digits
+            if (!/^\d+$/.test(pin)) {
+                strengthDiv.innerText = '❌ PIN must contain only numbers (0-9)';
+                strengthDiv.style.color = 'var(--error)';
+                return;
+            }
+
+            // Check if non-negative
+            const pinValue = parseInt(pin);
+            if (pinValue < 0) {
+                strengthDiv.innerText = '❌ PIN must be non-negative';
+                strengthDiv.style.color = 'var(--error)';
+                return;
+            }
+
+            strengthDiv.innerText = '✅ Valid PIN';
+            strengthDiv.style.color = 'var(--success)';
+        };
+
+        // --- Theme Toggle ---
+        const toggleTheme = () => {
+            const html = document.documentElement;
+            const currentTheme = html.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+
+            html.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+
+            // Update button
+            const icon = document.getElementById('themeIcon');
+            const text = document.getElementById('themeText');
+            if (newTheme === 'light') {
+                icon.innerText = '☀️';
+                text.innerText = 'Light';
+            } else {
+                icon.innerText = '🌙';
+                text.innerText = 'Dark';
+            }
+        };
+
+        // Initialize theme from localStorage
+        const initTheme = () => {
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+
+            const icon = document.getElementById('themeIcon');
+            const text = document.getElementById('themeText');
+            if (savedTheme === 'light') {
+                icon.innerText = '☀️';
+                text.innerText = 'Light';
+            } else {
+                icon.innerText = '🌙';
+                text.innerText = 'Dark';
+            }
+        };
 
         // Initialize
+        initTheme();
+
         if (state.token) {
             (async () => {
                 try {

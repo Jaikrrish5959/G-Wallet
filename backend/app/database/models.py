@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Float, ForeignKey, DateTime, Enum, CheckConstraint
+from sqlalchemy import Column, Integer, String, Float, ForeignKey, DateTime, Enum, CheckConstraint, Boolean
 from sqlalchemy.orm import relationship
 from datetime import datetime
 import enum
@@ -26,8 +26,13 @@ class User(Base):
     id = Column(Integer, primary_key=True, index=True)
     username = Column(String, unique=True, index=True)
     email = Column(String, unique=True, index=True)
+    pin_hash = Column(String, nullable=False)
+    failed_login_attempts = Column(Integer, default=0)
+    account_locked = Column(Boolean, default=False)
+    last_pin_change = Column(DateTime, default=datetime.utcnow)
     
     wallet = relationship("Wallet", back_populates="owner", uselist=False)
+    pin_history = relationship("PINHistory", back_populates="user", cascade="all, delete-orphan")
 
 class Wallet(Base):
     __tablename__ = "wallets"
@@ -76,6 +81,16 @@ class Transaction(Base):
 
     batch = relationship("Batch", back_populates="transactions")
     batch_row = relationship("BatchRow", back_populates="transaction", uselist=False)
+
+class PINHistory(Base):
+    __tablename__ = "pin_history"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"))
+    pin_hash = Column(String, nullable=False)
+    changed_at = Column(DateTime, default=datetime.utcnow)
+
+    user = relationship("User", back_populates="pin_history")
 
 class BatchRow(Base):
     __tablename__ = "batch_rows"

@@ -10,6 +10,7 @@ class TransactionBase(BaseModel):
 class TransactionCreate(TransactionBase):
     idempotency_key: str
     batch_id: Optional[int] = None
+    pin: str # Required for authorization
 
 class Transaction(TransactionBase):
     id: int

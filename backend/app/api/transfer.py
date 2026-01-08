@@ -13,12 +13,20 @@ router = APIRouter()
 def transfer_money(
     transaction: transaction_schema.TransactionCreate, 
     db: Session = Depends(get_db),
-    current_user: user_schema.User = Depends(security.get_current_user)
+    current_user: security.TokenData = Depends(security.get_current_user)
 ):
+    """Transfer money between wallets - user must own the source wallet"""
     # 1. Verify that current_user owns from_wallet_id
     from app.crud import user as user_crud
     from app.crud import wallet as wallet_crud
     
+    # 1. Verify PIN
+    try:
+        user_crud.verify_user_credentials(db, username=current_user.username, pin=transaction.pin)
+    except HTTPException as e:
+        # Re-raise the exception (e.g., account locked, invalid PIN)
+        raise e
+
     user = user_crud.get_user_by_username(db, username=current_user.username)
     wallet = wallet_crud.get_wallet(db, wallet_id=transaction.from_wallet_id)
     
@@ -34,8 +42,9 @@ def transfer_money(
 def get_history(
     wallet_id: int,
     db: Session = Depends(get_db),
-    current_user: user_schema.User = Depends(security.get_current_user)
+    current_user: security.TokenData = Depends(security.get_current_user)
 ):
+    """Get transaction history for a wallet - user must own the wallet"""
     # Verification: Ensure current_user owns the wallet
     from app.crud import wallet as wallet_crud
     wallet = wallet_crud.get_wallet(db, wallet_id=wallet_id)

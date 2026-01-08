@@ -16,6 +16,7 @@ class BatchItem(BaseModel):
     amount: float
 
 class BatchExecute(BaseModel):
+    pin: str
     items: List[BatchItem]
 
 class BatchRow(BaseModel):

@@ -48,13 +48,21 @@ def create_transfer_secure(db: Session, transaction: TransactionCreate):
     receiver = w1 if w1.id == transaction.to_wallet_id else w2
 
     # 3. VALIDATION (Invariant Check)
+    if transaction.amount <= 0:
+        db.rollback()
+        raise HTTPException(status_code=400, detail="Transfer amount must be positive")
+
+    if sender.id == receiver.id:
+        db.rollback()
+        raise HTTPException(status_code=400, detail="Cannot transfer to the same wallet")
+
     if sender.balance < transaction.amount:
         db.rollback()
-        raise HTTPException(status_code=400, detail="Insufficient funds")
+        raise HTTPException(status_code=400, detail="Insufficient funds in source wallet")
 
     if sender.status != WalletStatus.ACTIVE:
         db.rollback()
-        raise HTTPException(status_code=400, detail="Sender wallet inactive")
+        raise HTTPException(status_code=400, detail="Sender wallet is inactive")
 
     # 4. EXECUTE TRANSFER (Atomic Update)
     sender.balance -= transaction.amount
