@@ -1,8 +1,12 @@
+import logging
+from decimal import Decimal
 from sqlalchemy.orm import Session
 from app.database.models import Transaction, Wallet, WalletStatus
 from app.schemas.transaction import TransactionCreate
 from fastapi import HTTPException
 from sqlalchemy import or_
+
+logger = logging.getLogger("g-wallet")
 
 def create_transfer_secure(db: Session, transaction: TransactionCreate):
     """
@@ -22,6 +26,10 @@ def create_transfer_secure(db: Session, transaction: TransactionCreate):
     if existing_txn:
         # Return the existing transaction (Idempotent response)
         # In a real system, we might verify that the parameters match
+        logger.info("Idempotent replay detected", extra={
+            "idempotency_key": transaction.idempotency_key,
+            "existing_txn_id": existing_txn.id
+        })
         return existing_txn
 
     # 2. LOCKING & ORDERING
@@ -48,31 +56,53 @@ def create_transfer_secure(db: Session, transaction: TransactionCreate):
     receiver = w1 if w1.id == transaction.to_wallet_id else w2
 
     # 3. VALIDATION (Invariant Check)
-    if transaction.amount <= 0:
+    amount = Decimal(str(transaction.amount))
+
+    if amount <= Decimal("0"):
         db.rollback()
+        logger.warning("Transfer rejected: non-positive amount", extra={
+            "from_wallet_id": transaction.from_wallet_id,
+            "to_wallet_id": transaction.to_wallet_id,
+            "amount": str(amount),
+            "reason": "non_positive_amount"
+        })
         raise HTTPException(status_code=400, detail="Transfer amount must be positive")
 
     if sender.id == receiver.id:
         db.rollback()
+        logger.warning("Transfer rejected: same wallet", extra={
+            "wallet_id": sender.id,
+            "reason": "same_wallet"
+        })
         raise HTTPException(status_code=400, detail="Cannot transfer to the same wallet")
 
-    if sender.balance < transaction.amount:
+    if sender.balance < amount:
         db.rollback()
+        logger.warning("Transfer rejected: insufficient funds", extra={
+            "from_wallet_id": sender.id,
+            "balance": str(sender.balance),
+            "amount": str(amount),
+            "reason": "insufficient_funds"
+        })
         raise HTTPException(status_code=400, detail="Insufficient funds in source wallet")
 
     if sender.status != WalletStatus.ACTIVE:
         db.rollback()
+        logger.warning("Transfer rejected: inactive wallet", extra={
+            "from_wallet_id": sender.id,
+            "reason": "inactive_wallet"
+        })
         raise HTTPException(status_code=400, detail="Sender wallet is inactive")
 
     # 4. EXECUTE TRANSFER (Atomic Update)
-    sender.balance -= transaction.amount
-    receiver.balance += transaction.amount
+    sender.balance -= amount
+    receiver.balance += amount
     
     # 5. CREATE RECORD
     db_txn = Transaction(
         from_wallet_id=transaction.from_wallet_id,
         to_wallet_id=transaction.to_wallet_id,
-        amount=transaction.amount,
+        amount=amount,
         idempotency_key=transaction.idempotency_key,
         batch_id=transaction.batch_id
     )
@@ -83,8 +113,21 @@ def create_transfer_secure(db: Session, transaction: TransactionCreate):
     try:
         db.commit()
         db.refresh(db_txn)
+        logger.info("Transfer committed", extra={
+            "txn_id": db_txn.id,
+            "from_wallet_id": transaction.from_wallet_id,
+            "to_wallet_id": transaction.to_wallet_id,
+            "amount": str(amount),
+            "idempotency_key": transaction.idempotency_key
+        })
     except Exception as e:
         db.rollback()
+        logger.error("Transfer commit failed", extra={
+            "from_wallet_id": transaction.from_wallet_id,
+            "to_wallet_id": transaction.to_wallet_id,
+            "amount": str(amount),
+            "error": str(e)
+        })
         raise HTTPException(status_code=400, detail=f"Transaction failed: {str(e)}")
         
     return db_txn
@@ -95,10 +138,10 @@ def create_transfer_vulnerable(db: Session, transaction: TransactionCreate):
     # ... legacy code ...
     pass 
 
-def get_transactions_by_wallet(db: Session, wallet_id: int):
+def get_transactions_by_wallet(db: Session, wallet_id: int, skip: int = 0, limit: int = 50):
     return db.query(Transaction).filter(
         or_(
             Transaction.from_wallet_id == wallet_id,
             Transaction.to_wallet_id == wallet_id
         )
-    ).order_by(Transaction.timestamp.desc()).all()
+    ).order_by(Transaction.timestamp.desc()).offset(skip).limit(limit).all()

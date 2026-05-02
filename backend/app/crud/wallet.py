@@ -1,3 +1,4 @@
+from decimal import Decimal
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 from app.database.models import Wallet
@@ -17,15 +18,14 @@ def get_wallet(db: Session, wallet_id: int):
 def get_wallets_by_user(db: Session, user_id: int):
     return db.query(Wallet).filter(Wallet.user_id == user_id).all()
 
-def deposit_wallet(db: Session, wallet_id: int, amount: float):
-    if amount <= 0:
+def deposit_wallet(db: Session, wallet_id: int, amount: Decimal):
+    if amount <= Decimal("0"):
         raise HTTPException(status_code=400, detail="Deposit amount must be positive. Use /transfer/ for movements.")
     wallet = get_wallet(db, wallet_id)
     if wallet:
         wallet.balance += amount
         db.commit()
         db.refresh(wallet)
-    return wallet
     return wallet
 
 def get_wallets_balances(db: Session, wallet_ids: List[int]):

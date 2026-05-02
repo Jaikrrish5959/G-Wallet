@@ -1,6 +1,7 @@
 from pydantic import BaseModel
 from typing import List, Optional
 from datetime import datetime
+from decimal import Decimal
 from .transaction import Transaction
 from app.database.models import BatchStatus, BatchRowStatus
 
@@ -13,7 +14,7 @@ class BatchCreate(BatchBase):
 
 class BatchItem(BaseModel):
     recipient_id: int
-    amount: float
+    amount: Decimal
 
 class BatchExecute(BaseModel):
     pin: str
@@ -24,7 +25,7 @@ class BatchRow(BaseModel):
     batch_id: int
     row_index: int
     recipient_id: int
-    amount: float
+    amount: Decimal
     status: BatchRowStatus
     transaction_id: Optional[int] = None
     error_message: Optional[str] = None
@@ -36,7 +37,7 @@ class Batch(BatchBase):
     id: int
     user_id: int
     status: BatchStatus
-    total_amount: float
+    total_amount: Decimal
     item_count: int
     success_count: int
     failure_count: int

@@ -6,8 +6,8 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const BACKEND_URL = process.env.BACKEND_URL || 'http://backend:4000';
 
-// Proxy middleware for all API routes
-app.use(['/users', '/wallets', '/transfer', '/batches'], createProxyMiddleware({
+// Proxy middleware for all API routes (including new auth and health endpoints)
+app.use(['/users', '/wallets', '/transfer', '/batches', '/health'], createProxyMiddleware({
     target: BACKEND_URL,
     changeOrigin: true,
 }));
