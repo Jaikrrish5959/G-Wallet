@@ -1,3 +1,5 @@
+import logging
+from decimal import Decimal
 from sqlalchemy.orm import Session
 from app.database.models import User, Wallet
 from app.schemas.user import UserCreate
@@ -11,6 +13,9 @@ from app.core.security import (
     record_failed_login
 )
 from fastapi import HTTPException
+from datetime import datetime, timezone
+
+logger = logging.getLogger("g-wallet")
 
 def get_user(db: Session, user_id: int):
     return db.query(User).filter(User.id == user_id).first()
@@ -40,11 +45,12 @@ def create_user(db: Session, user: UserCreate):
     record_pin_change(db, db_user.id, pin_hash)
     
     # Create associated wallet
-    db_wallet = Wallet(user_id=db_user.id, balance=0.0)
+    db_wallet = Wallet(user_id=db_user.id, balance=Decimal("0.00"))
     db.add(db_wallet)
     db.commit()
     db.refresh(db_user)
     
+    logger.info("User created", extra={"username": user.username, "user_id": db_user.id})
     return db_user
 
 def get_users(db: Session, skip: int = 0, limit: int = 100):
@@ -60,10 +66,12 @@ def verify_user_credentials(db: Session, username: str, pin: str):
     """
     user = get_user_by_username(db, username)
     if not user:
+        logger.warning("Login failed: unknown username", extra={"username": username})
         raise HTTPException(status_code=401, detail="Invalid credentials")
     
     # Check if account is locked
     if user.account_locked:
+        logger.warning("Login failed: account locked", extra={"username": username})
         raise HTTPException(status_code=403, detail="Account locked due to too many failed attempts. Contact support.")
     
     # Verify PIN
@@ -71,6 +79,12 @@ def verify_user_credentials(db: Session, username: str, pin: str):
         # Record failed attempt
         attempts = record_failed_login(db, user.id)
         remaining = 5 - attempts
+        
+        logger.warning("Login failed: invalid PIN", extra={
+            "username": username,
+            "failed_attempts": attempts,
+            "remaining": remaining
+        })
         
         if remaining > 0:
             raise HTTPException(
@@ -85,14 +99,13 @@ def verify_user_credentials(db: Session, username: str, pin: str):
     
     # Successful login - reset failed attempts
     reset_failed_login(db, user.id)
+    logger.info("Login successful", extra={"username": username})
     return user
 
 def change_pin(db: Session, user_id: int, old_pin: str, new_pin: str):
     """
     Change user PIN with validation.
     """
-    from datetime import datetime
-    
     user = get_user(db, user_id)
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
@@ -116,7 +129,7 @@ def change_pin(db: Session, user_id: int, old_pin: str, new_pin: str):
     # Update PIN
     new_pin_hash = get_password_hash(new_pin)
     user.pin_hash = new_pin_hash
-    user.last_pin_change = datetime.utcnow()
+    user.last_pin_change = datetime.now(timezone.utc)
     db.commit()
     
     # Record in history

@@ -10,8 +10,12 @@ services:
       - "4000:4000"
     environment:
       - DATABASE_URL=postgresql://postgres:postgres@db:5432/wallet_db
+      - SECRET_KEY=g-wallet-hardened-secret-key-b2b-hackathon-2026
+      - FRONTEND_ORIGIN=http://localhost:3000
+      - ENVIRONMENT=production
     depends_on:
-      - db
+      db:
+        condition: service_healthy
     networks:
       - wallet-net
     restart: always
@@ -43,6 +47,11 @@ services:
     networks:
       - wallet-net
     restart: always
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
 networks:
   wallet-net:

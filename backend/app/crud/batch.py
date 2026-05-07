@@ -1,7 +1,8 @@
+from decimal import Decimal
 from sqlalchemy.orm import Session
 from app.database.models import Batch, BatchStatus, Transaction, BatchRow, BatchRowStatus
 from app.schemas.batch import BatchCreate
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Optional, List
 
 def create_batch(db: Session, batch: BatchCreate, user_id: int):
@@ -31,7 +32,7 @@ def get_batch(db: Session, batch_id: int):
 def get_batches_by_user(db: Session, user_id: int):
     return db.query(Batch).filter(Batch.user_id == user_id).order_by(Batch.timestamp.desc()).all()
 
-def update_batch_progress(db: Session, batch_id: int, status: BatchStatus = None, success: bool = True, amount: float = 0.0, is_item: bool = False, last_index: int = None):
+def update_batch_progress(db: Session, batch_id: int, status: BatchStatus = None, success: bool = True, amount: Decimal = Decimal("0.00"), is_item: bool = False, last_index: int = None):
     db_batch = get_batch(db, batch_id)
     if not db_batch:
         return None
@@ -54,7 +55,7 @@ def update_batch_progress(db: Session, batch_id: int, status: BatchStatus = None
     db.refresh(db_batch)
     return db_batch
 
-def create_batch_row(db: Session, batch_id: int, index: int, recipient_id: int, amount: float):
+def create_batch_row(db: Session, batch_id: int, index: int, recipient_id: int, amount: Decimal):
     db_row = BatchRow(
         batch_id=batch_id,
         row_index=index,
@@ -67,7 +68,7 @@ def create_batch_row(db: Session, batch_id: int, index: int, recipient_id: int, 
     db.refresh(db_row)
     return db_row
 
-def update_batch_row(db: Session, row_id: int, status: BatchRowStatus, transaction_id: Optional[int] = None, error_message: Optional[str] = None, recipient_id: int = None, amount: float = None):
+def update_batch_row(db: Session, row_id: int, status: BatchRowStatus, transaction_id: Optional[int] = None, error_message: Optional[str] = None, recipient_id: int = None, amount: Decimal = None):
     db_row = db.query(BatchRow).filter(BatchRow.id == row_id).first()
     if db_row:
         db_row.status = status

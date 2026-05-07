@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.orm import Session
 from app.database.db import get_db
 from app.schemas import transaction as transaction_schema
@@ -11,6 +11,7 @@ router = APIRouter()
 
 @router.post("/", response_model=transaction_schema.Transaction)
 def transfer_money(
+    request: Request,
     transaction: transaction_schema.TransactionCreate, 
     db: Session = Depends(get_db),
     current_user: security.TokenData = Depends(security.get_current_user)
@@ -41,10 +42,16 @@ def transfer_money(
 @router.get("/history/{wallet_id}", response_model=List[transaction_schema.Transaction])
 def get_history(
     wallet_id: int,
+    skip: int = 0,
+    limit: int = 50,
     db: Session = Depends(get_db),
     current_user: security.TokenData = Depends(security.get_current_user)
 ):
     """Get transaction history for a wallet - user must own the wallet"""
+    # Cap limit at 200
+    if limit > 200:
+        limit = 200
+    
     # Verification: Ensure current_user owns the wallet
     from app.crud import wallet as wallet_crud
     wallet = wallet_crud.get_wallet(db, wallet_id=wallet_id)
@@ -56,4 +63,4 @@ def get_history(
     if wallet.user_id != user.id:
         raise HTTPException(status_code=403, detail="Not authorized to view this wallet's history")
         
-    return transaction_crud.get_transactions_by_wallet(db, wallet_id=wallet_id)
+    return transaction_crud.get_transactions_by_wallet(db, wallet_id=wallet_id, skip=skip, limit=limit)
