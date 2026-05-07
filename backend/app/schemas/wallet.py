@@ -1,5 +1,6 @@
 from pydantic import BaseModel
 from typing import Optional
+from decimal import Decimal
 from app.database.models import WalletStatus
 
 class WalletBase(BaseModel):
@@ -11,11 +12,11 @@ class WalletCreate(WalletBase):
 class Wallet(WalletBase):
     id: int
     user_id: int
-    balance: float
+    balance: Decimal
     status: WalletStatus
 
     class Config:
         from_attributes = True
 
 class WalletDeposit(BaseModel):
-    amount: float
+    amount: Decimal

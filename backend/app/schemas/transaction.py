@@ -1,11 +1,12 @@
 from pydantic import BaseModel
 from typing import Optional
 from datetime import datetime
+from decimal import Decimal
 
 class TransactionBase(BaseModel):
     from_wallet_id: int
     to_wallet_id: int
-    amount: float
+    amount: Decimal
 
 class TransactionCreate(TransactionBase):
     idempotency_key: str

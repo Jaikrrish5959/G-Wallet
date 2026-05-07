@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Float, ForeignKey, DateTime, Enum, CheckConstraint, Boolean
+from sqlalchemy import Column, Integer, String, Numeric, ForeignKey, DateTime, Enum, CheckConstraint, Boolean
 from sqlalchemy.orm import relationship
 from datetime import datetime
 import enum
@@ -39,7 +39,7 @@ class Wallet(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, ForeignKey("users.id"))
-    balance = Column(Float, default=0.0)
+    balance = Column(Numeric(18, 2), default=0.0)
     status = Column(Enum(WalletStatus), default=WalletStatus.ACTIVE)
 
     __table_args__ = (
@@ -57,7 +57,7 @@ class Batch(Base):
     user_id = Column(Integer, ForeignKey("users.id"))
     source_wallet_id = Column(Integer, ForeignKey("wallets.id"))
     status = Column(Enum(BatchStatus), default=BatchStatus.PENDING)
-    total_amount = Column(Float, default=0.0)
+    total_amount = Column(Numeric(18, 2), default=0.0)
     item_count = Column(Integer, default=0)
     success_count = Column(Integer, default=0)
     failure_count = Column(Integer, default=0)
@@ -74,7 +74,7 @@ class Transaction(Base):
     id = Column(Integer, primary_key=True, index=True)
     from_wallet_id = Column(Integer, ForeignKey("wallets.id"))
     to_wallet_id = Column(Integer, ForeignKey("wallets.id"))
-    amount = Column(Float)
+    amount = Column(Numeric(18, 2))
     timestamp = Column(DateTime, default=datetime.utcnow)
     idempotency_key = Column(String, unique=True, index=True, nullable=True)
     batch_id = Column(Integer, ForeignKey("batches.id"), nullable=True)
@@ -99,7 +99,7 @@ class BatchRow(Base):
     batch_id = Column(Integer, ForeignKey("batches.id"))
     row_index = Column(Integer)
     recipient_id = Column(Integer)
-    amount = Column(Float)
+    amount = Column(Numeric(18, 2))
     status = Column(Enum(BatchRowStatus), default=BatchRowStatus.SKIPPED)
     transaction_id = Column(Integer, ForeignKey("transactions.id"), nullable=True)
     error_message = Column(String, nullable=True)

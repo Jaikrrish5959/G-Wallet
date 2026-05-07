@@ -1,11 +1,15 @@
-FROM node:18-alpine
+FROM node:22-alpine
 
 WORKDIR /app
 
 COPY package*.json ./
-RUN npm install --production
+# Install all dependencies for build
+RUN npm install
 
 COPY . .
+
+# Build the frontend
+RUN npm run build
 
 # Expose port 3000 as per requirements
 EXPOSE 3000
